@@ -1,0 +1,19 @@
+{
+  "RUN_TYPE": "robustness",
+  "condition_name": "proposed_noapf/lat500",
+  "NOISE_TARGET": "both",
+  "NOISE_POS_STD": 0.0,
+  "NOISE_VEL_STD": 0.0,
+  "LATENCY_MS": 500.0,
+  "LATENCY_IMPL": "timestamp_based",
+  "LOOP_PERIOD_S": 0.2,
+  "EFFECTIVE_LATENCY_NOTE": "timestamp-based: realized delay >= LATENCY_MS; per-send realized_delay_s logged in sent_targets.csv",
+  "DROPOUT_P": 0.0,
+  "ROBUST_SEED": 20310613,
+  "APF_ENABLE": 0,
+  "BASELINE_A": 0,
+  "TEST_WP_SPEED": "200",
+  "TEST_CIRCLE_RADIUS": "1000",
+  "FOLLOW_KP": "0.30",
+  "start_wall_clock": "2026-06-13 15:21:45"
+}

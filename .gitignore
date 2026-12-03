@@ -1,0 +1,9 @@
+# runtime working directory and new simulation output
+run/
+new_runs/
+# analysis output
+results/
+__pycache__/
+*.pyc
+# planner/bridges provided on request (not published)
+planner/

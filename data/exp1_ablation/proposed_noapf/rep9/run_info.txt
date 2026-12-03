@@ -1,0 +1,11 @@
+start_wall_clock : 2026-06-08 23:56:26
+start_monotonic  : 4881.445521126
+random_seed      : None
+BASELINE_A       : 0
+APF_ENABLE       : 0
+TEST_WP_SPEED    : 200
+TEST_CIRCLE_RADIUS: 1000
+CIRCLE_RADIUS_cm : 1000.0
+CIRCLE_RATE_dps  : 11.459155902616466
+loop_sleep_s     : 0.2
+apf_params       : RF=2.5, RL=1.8, gain=2.0, max=3.0
