@@ -17,8 +17,8 @@ import matplotlib.pyplot as plt
 SUM = sys.argv[1] if len(sys.argv) > 1 else "python_ws/robust_summary.csv"
 IMG = sys.argv[2] if len(sys.argv) > 2 else "python_ws/img"
 COL = 1.0
-CL = {"proposed_apf": ("Proposed (w/ APF)", "#1f77b4", "o", "-"),
-      "proposed_noapf": ("Proposed (w/o APF)", "#d62728", "s", "--")}
+CL = {"proposed_apf": ("Individual targets + APF", "#1f77b4", "o", "-"),
+      "proposed_noapf": ("Individual targets, no APF", "#d62728", "s", "--")}
 
 
 def load(path):
@@ -86,7 +86,7 @@ def two_panel(groups, xlabel, xs_are_numeric, outstem):
     axL.set_xlabel(xlabel); axL.set_ylabel("Collision-threshold violation rate")
     axL.set_ylim(-0.05, 1.05); axL.grid(True, ls=":", alpha=0.5)
     axR.axhline(COL, color="red", ls="--", lw=1.5, label="Collision threshold (1.0 m)")
-    axR.set_xlabel(xlabel); axR.set_ylabel("Steady min inter-follower distance [m]")
+    axR.set_xlabel(xlabel); axR.set_ylabel("Closest approach [m]")
     axR.grid(True, ls=":", alpha=0.5)
     if not xs_are_numeric:
         # カテゴリ軸ラベル
@@ -132,7 +132,7 @@ def combined_figure(sweeps, outstem):
         axM.grid(True, ls=":", alpha=0.5); axM.set_xlabel(xlabel)
         if j == 0:
             axV.set_ylabel("Collision-threshold violation rate")
-            axM.set_ylabel("Steady min inter-follower distance [m]")
+            axM.set_ylabel("Closest approach [m]")
         axV.set_xticklabels([])
     axs[0][0].legend(fontsize=8)
     fig.tight_layout()
@@ -147,9 +147,9 @@ def main():
     os.makedirs(IMG, exist_ok=True)
     did = False
     sweeps = {}
-    for axis, xlabel in [("noise", "Position-noise std NOISE_POS_STD [m]"),
-                         ("latency", "Commanded latency LATENCY_MS [ms]"),
-                         ("dropout", "Dropout probability DROPOUT_P [-]")]:
+    for axis, xlabel in [("noise", r"Position-noise SD $\sigma$ [m]"),
+                         ("latency", r"Commanded latency $L$ [ms]"),
+                         ("dropout", r"Dropout probability $p$")]:
         g = sweep_rows(rows, axis)
         if g:
             two_panel(g, xlabel, True, os.path.join(IMG, f"robust_{axis}"))

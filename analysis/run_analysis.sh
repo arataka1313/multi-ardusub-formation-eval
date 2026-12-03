@@ -34,14 +34,14 @@ cd "$OUT"
 LOG="$OUT/stdout"; mkdir -p "$LOG"
 run () { local name="$1"; shift; echo "== $name"; "$PY" "$@" > "$LOG/$name.txt" 2>&1 || { echo "   FAILED (see $LOG/$name.txt)"; return 1; }; }
 
-# --- Experiment 1: high-load ablation (Table 1) ---------------------------------
-run ablation_v2        "$HERE/plot_ablation_v2.py"          # Table 1 values, Wilson CI, ablation_v2.pdf
+# --- Experiment 1: high-load ablation (Table 2) ---------------------------------
+run ablation_v2        "$HERE/plot_ablation_v2.py"          # Table 2 values, Wilson CI, ablation_v2.pdf
 run variability        "$HERE/analyze_variability.py"       # variability_band.pdf, loop_dt_hist.pdf
-# --- Experiment 2: speed sweep (Table 2) ----------------------------------------
+# --- Experiment 2: speed sweep (Table 3) ----------------------------------------
 run speed_sweep        "$HERE/plot_speed_sweep.py"          # speed_results.csv, speed_vs_rmse.pdf
-# --- Experiment 3: radius-speed sweep (Fig. 3, Fig. 4, Table 3) ------------------
+# --- Experiment 3: radius-speed sweep (Fig. 3, Fig. 4, Table 4) ------------------
 run vcrit              "$HERE/plot_vcrit.py"                # feasibility_map, vcrit_vs_radius, vcrit_threshold_sensitivity, rv_results.csv
-run vcrit_points       "$HERE/make_vcrit_points.py" vcrit_points.csv                        # Table 3 precision (R 1, v 2 decimals)
+run vcrit_points       "$HERE/make_vcrit_points.py" vcrit_points.csv                        # Table 4 precision (R 1, v 2 decimals)
 run vcrit_points_full  "$HERE/make_vcrit_points.py" vcrit_points_fullprec.csv --full-precision # sensitivity
 run vcrit_fit_boot     "$HERE/analyze_vcrit_fit.py" vcrit_points.csv     # censored fit + bootstrap (seed 0, n=2000, sigma 0.03 m/s) = paper values
 run vcrit_fit_boot_full "$HERE/analyze_vcrit_fit.py" vcrit_points_fullprec.csv   # same, full-precision input (sensitivity)

@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# Experiment 3 — radius-speed sweep (paper Fig. 3, Fig. 4, Table 3) [data/exp3_radius_speed_sweep]
+# Experiment 3 — radius-speed sweep (paper Fig. 3, Fig. 4, Table 4) [data/exp3_radius_speed_sweep]
 #   R_cmd = 4, 6, 8, 12, 16, 20 m  x  v_cmd = 1.0, 1.5, 1.75, 2.0 m/s  x  3 trials = 72 trials,
 #   120 s per trial, proposed method with APF.
 #

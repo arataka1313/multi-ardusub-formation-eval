@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# Experiment 1 — high-load ablation (paper Table 1)          [data/exp1_ablation]
+# Experiment 1 — high-load ablation (paper Table 2)          [data/exp1_ablation]
 #   R_cmd = 10 m, v_cmd = 2.0 m/s, K = 10 trials per condition, 200 s per trial.
 #   Conditions: baseline_a      (Baseline A: all followers share one target, no APF)
 #               proposed_noapf  (individual diamond targets, APF off)

@@ -2,7 +2,7 @@
 
 Raw logs and analysis code for the five simulation experiments reported in the paper
 "Safety-Margin Robustness of an Underwater Leader–Follower Formation under Positioning Noise, Latency,
-and Dropout: A Reproducible Multi-ArduSub SITL Evaluation" (submitted to *Advanced Robotics*).
+and Dropout in Multi-ArduSub SITL" (submitted to *Advanced Robotics*).
 Four ArduSub SITL vehicles (one leader in the CIRCLE mode, three followers) are controlled by a central
 planner that assigns diamond-formation targets, optionally corrected by an artificial potential field (APF).
 
@@ -30,12 +30,15 @@ frame) with custom follower flight modes:
   param4–6 = follower's own N/E/D in the local frame), its target position from the bridge. It turns
   its heading toward the target and drives forward: forward command = Kp · distance with **Kp = 0.30**,
   saturated at 1.0 (normalised thrust), set to zero in a dead band 0.2 m < distance < 1.0 m;
-  no lateral thrust; depth by a bang-bang rule (throttle 0 or 0.5).
+  no lateral thrust; depth by a bang-bang rule (throttle 0 or 0.5). The dead band does not apply below
+  0.2 m: there a small proportional command 0.30 · distance (at most about 0.06) remains active, and the
+  follower keeps turning toward the target.
 * **Follower mode 46 (holonomic).** Same gain, saturation (applied to the 2-D command vector), dead band
   and depth rule, but the heading is held at the direction of motion of the received target (estimated
   from successive target positions, i.e. the formation's direction of travel) and the target error is
   projected onto the body axes, giving surge *and* sway (lateral thrust) commands. The only difference
-  from mode 40 is the use of lateral thrust.
+  from mode 40 is the use of lateral thrust. As in mode 40, below 0.2 m the dead band does not apply and
+  small proportional surge/sway commands (0.30 times the error components, at most about 0.06) remain.
 * **Leader.** The built-in CIRCLE mode with one change: the yaw target is offset by −90° so that the
   leader faces the direction of travel on the clockwise circle used in all experiments, instead of the
   circle centre (this equals the heading given by the upstream `CIRCLE_OPTIONS` bit
@@ -132,33 +135,37 @@ Figures are written to `results/run1/python_ws/img/` (PDF and PNG).
 
 Verification for this release: all summary tables (`ablation_v2_summary.csv`, `variability_summary.csv`,
 `speed_results.csv`, `rv_results.csv`, `robust_summary.csv`, `holo_summary.csv`) are byte-identical to the
-files generated when the paper was written, and Figs. 2–7 are pixel-identical to the original renderings.
+files generated when the paper was written. Figs. 2, 4, 6 and 7 are pixel-identical to the original renderings;
+Figs. 3 and 5 differ from them only in labels and legend placement (see *Changelog*).
 
 ### Figures and tables
 
-Paper numbering (Advanced Robotics), with the numbering of the longer preprint/OE version in brackets.
+Numbering of the article submitted to Advanced Robotics.
 Script paths are in `analysis/`; `<OUT>` is the folder given to `run_analysis.sh`; figures are in `<OUT>/python_ws/img/`.
 
 | Paper item | Content | Data | Script → output |
 |---|---|---|---|
-| **Fig. 1** [Fig. 1] | System architecture | — | Hand-drawn; no script |
-| **Fig. 2** [Fig. 2] | Diamond formation geometry | — | `diamond_geometry.py` → `<OUT>/diamond_geometry.pdf` |
-| **Fig. 3** [Fig. 8] | Formation-feasibility map | Exp. 3 | `plot_vcrit.py` → `feasibility_map.pdf`, `<OUT>/rv_results.csv` |
-| **Fig. 4(a)** [Fig. 9(a)] | v_crit(R) and censored fit | Exp. 3 | `plot_vcrit.py` → `vcrit_vs_radius.pdf` |
-| **Fig. 4(b)** [Fig. 9(b)] | Threshold sensitivity (0.5/0.6/0.7 m) | Exp. 3 | `plot_vcrit.py` → `vcrit_threshold_sensitivity.pdf` |
-| **Fig. 5** [Fig. 10] | Disturbance robustness (violation rate with Wilson 95 % CI, min distance, Shape RMSE) | Exp. 4 | `analyze_robustness.py` → `<OUT>/python_ws/robust_summary.csv`; `plot_robustness.py` → `robust_combined.pdf` |
-| **Fig. 6** [Fig. 12] | Closest approach during formation forming vs speed | Exp. 5 | `analyze_holo.py` → `<OUT>/python_ws/holo_summary.csv`; `plot_holo.py` → `holo_transient.pdf` |
-| **Fig. 7** [Fig. 13] | Representative formation-forming trajectories (0.5 m/s) | Exp. 5 | `plot_holo_traj.py` → `holo_repr_traj.pdf` |
-| **Table 1** [Table 4] | Ablation: Shape RMSE, min inter-follower distance (median, IQR), violations with Wilson 95 % CI, tracking RMSE | Exp. 1 | `plot_ablation_v2.py` → `<OUT>/python_ws/ablation_v2_summary.csv`; `analyze_variability.py` → `<OUT>/python_ws/variability_summary.csv` (adds per-follower tracking RMSE) |
-| **Table 2** [Table 5] | Speed sweep: measured speed, Tracking RMSE, Shape RMSE (mean ± SD of 3 trials) | Exp. 2 | `plot_speed_sweep.py` → `<OUT>/speed_results.csv` (per trial) |
-| **Table 3** [Table 6] | v_crit(R) per measured radius (interpolated or right-censored) | Exp. 3 | `plot_vcrit.py` (stdout `<OUT>/stdout/vcrit.txt`) → `make_vcrit_points.py` → `<OUT>/vcrit_points.csv` |
+| **Fig. 1** | System architecture | — | Hand-drawn; no script |
+| **Fig. 2** | Diamond formation geometry | — | `diamond_geometry.py` → `<OUT>/diamond_geometry.pdf` |
+| **Fig. 3** | Formation-feasibility map | Exp. 3 | `plot_vcrit.py` → `feasibility_map.pdf`, `<OUT>/rv_results.csv` |
+| **Fig. 4(a)** | v_crit(R) and censored fit | Exp. 3 | `plot_vcrit.py` → `vcrit_vs_radius.pdf` |
+| **Fig. 4(b)** | Threshold sensitivity (0.5/0.6/0.7 m) | Exp. 3 | `plot_vcrit.py` → `vcrit_threshold_sensitivity.pdf` |
+| **Fig. 5** | Disturbance robustness (violation rate with Wilson 95 % CI, closest approach) | Exp. 4 | `analyze_robustness.py` → `<OUT>/python_ws/robust_summary.csv`; `plot_robustness.py` → `robust_combined.pdf` |
+| **Fig. 6** | Closest approach during formation forming vs speed | Exp. 5 | `analyze_holo.py` → `<OUT>/python_ws/holo_summary.csv`; `plot_holo.py` → `holo_transient.pdf` |
+| **Fig. 7** | Representative formation-forming trajectories (0.5 m/s) | Exp. 5 | `plot_holo_traj.py` → `holo_repr_traj.pdf` |
+| **Table 1** | List of experiments and conditions | — | Not generated from data (see *Experiments and data*) |
+| **Table 2** | Reference condition (ablation): Shape RMSE, min inter-follower distance (median, IQR), violations with Wilson 95 % CI, tracking RMSE | Exp. 1 | `plot_ablation_v2.py` → `<OUT>/python_ws/ablation_v2_summary.csv`; `analyze_variability.py` → `<OUT>/python_ws/variability_summary.csv` (adds per-follower tracking RMSE) |
+| **Table 3** | Speed sweep: measured speed, Tracking RMSE, Shape RMSE (mean ± SD of 3 trials) | Exp. 2 | `plot_speed_sweep.py` → `<OUT>/speed_results.csv` (per trial) |
+| **Table 4** | v_crit(R) per measured radius (interpolated or right-censored) | Exp. 3 | `plot_vcrit.py` (stdout `<OUT>/stdout/vcrit.txt`) → `make_vcrit_points.py` → `<OUT>/vcrit_points.csv` |
 | Text (v_crit fit) | v_max = 2.32 m/s, d = 3.80 m, RMS 0.040 m/s; bootstrap 95 % intervals v_max ∈ [2.0, 4.6] m/s, d ∈ [2.6, 14] m | Exp. 3 | `plot_vcrit.py` (point fit); `analyze_vcrit_fit.py` (bootstrap); `analyze_vcrit_censored.py` (cross-check) |
 
-Scripts for figures that are only in the longer version are also included:
-`plot_ablation_v2.py` → `ablation_v2.pdf` [Fig. 3]; `analyze_variability.py` → `variability_band.pdf` [Fig. 4],
-`loop_dt_hist.pdf` [Fig. 5]; `plot_speed_sweep.py` → `speed_vs_rmse.pdf` [Fig. 6];
-`representative_trajectory_steady.py --R 800 --S 100|200`, `--R 1600 --S 200` → orbit examples [Fig. 7];
-`plot_holo.py` → `holo_compare.pdf` [Fig. 11]. `analyze_vcrit_independent.py` (per-trial v_crit) is supplementary.
+Scripts for supplementary figures not shown in the article:
+`plot_ablation_v2.py` → `ablation_v2.pdf` (ablation summary); `analyze_variability.py` → `variability_band.pdf`
+(trial-to-trial ensemble of the minimum distance) and `loop_dt_hist.pdf` (control-loop interval);
+`plot_speed_sweep.py` → `speed_vs_rmse.pdf` (speed sweep);
+`representative_trajectory_steady.py --R 800 --S 100|200`, `--R 1600 --S 200` → representative steady-state orbits;
+`plot_holo.py` → `holo_compare.pdf` (steady-state holonomic vs non-holonomic comparison);
+`analyze_vcrit_independent.py` → per-trial v_crit (`<OUT>/python_ws/vcrit_independent.csv`).
 
 ### Metric definitions (as implemented)
 
@@ -182,13 +189,13 @@ they were kept unchanged so that the published numbers are reproduced exactly.
 * Bootstrap in `analyze_vcrit_fit.py`: **seed 0** (`numpy.random.default_rng(0)`), 2,000 resamples of the three
   interpolated points with Gaussian noise σ = 0.03 m/s added to each (assumed interpolation uncertainty); the
   three right-censored points are kept as lower bounds; parameter bounds v_max ∈ [0.5, 5], d ∈ [0.1, 20].
-* The paper's interval was computed from the values **as printed in Table 3** (R to 1 decimal, v_crit to
+* The paper's interval was computed from the values **as printed in Table 4** (R to 1 decimal, v_crit to
   2 decimals; `make_vcrit_points.py` default → `vcrit_points.csv`). Result: v_max 2.30 [2.03, 4.59],
   d 3.66 [2.63, 14.06] → reported as [2.0, 4.6] and [2.6, 14]. (The point fit on these rounded values is
   2.334 / 3.819 / 0.0408.)
 * With full-precision input (`vcrit_points_fullprec.csv`): [2.03, 4.46] and [2.64, 13.60].
 * The upper ends are sensitive to the seed (seeds 0–19: v_max upper 4.46–4.90, d upper 13.4–15.3 with the
-  Table 3 input); the lower ends are stable (2.03–2.04, 2.61–2.69). The upper ends should be read as poorly
+  Table 4 input); the lower ends are stable (2.03–2.04, 2.61–2.69). The upper ends should be read as poorly
   constrained, which is expected with three interpolated points.
 
 ## Re-running the simulations (requires the non-published components)
@@ -250,24 +257,33 @@ export PLANNER_DIR=/path/to/planner     # udp_master.py, udp_pos1.py-udp_pos3.py
   always requested mode 40; the runners write `follow_mode.txt = 40` for these experiments.
 * **Modified/added analysis files** (all other analysis scripts are byte-identical to the originals):
   `run_analysis.sh` and `make_vcrit_points.py` (new); `analyze_vcrit_censored.py` (optional CSV input argument
-  added; without an argument it uses its original hard-coded values).
+  added; without an argument it uses its original hard-coded values); `plot_robustness.py` and `plot_vcrit.py`
+  (v1.1: axis/legend labels and legend placement only). Comments in the unmodified scripts may refer to table
+  numbers of an earlier manuscript.
 * **Release changes to the runners**: absolute paths → `common.sh`; `FRESH`/`rm -rf` removed; gain `sed` +
   rebuild replaced by the firmware check; defaults set to the paper configuration; analysis calls at the end
   removed. An earlier 8-trial ablation harness (`production_run.sh`), not used in the paper, is not included.
+
+## Changelog
+
+* **v1.1** — Figure labels updated to match the revised article (`plot_robustness.py`: condition names and
+  axis labels; `plot_vcrit.py`: feasibility-map legend moved above the plot); README updated to the article's
+  figure/table numbering and title. Apart from these labels, all numerical and table outputs are identical to v1.0.
+* **v1.0** — Initial release.
 
 ## Citation
 
 If you use this code or data, please cite:
 
 > Takashi Arai, Shiho Oshiro. "Safety-Margin Robustness of an Underwater Leader–Follower Formation under
-> Positioning Noise, Latency, and Dropout: A Reproducible Multi-ArduSub SITL Evaluation."
+> Positioning Noise, Latency, and Dropout in Multi-ArduSub SITL."
 > Submitted to *Advanced Robotics*.
 
 ```bibtex
 @unpublished{arai_oshiro_formation_robustness,
   author = {Arai, Takashi and Oshiro, Shiho},
   title  = {Safety-Margin Robustness of an Underwater Leader--Follower Formation under Positioning Noise,
-            Latency, and Dropout: A Reproducible Multi-ArduSub {SITL} Evaluation},
+            Latency, and Dropout in Multi-ArduSub {SITL}},
   note   = {Submitted to Advanced Robotics},
 }
 ```

@@ -230,7 +230,7 @@ def main():
     ax.set_xlabel("Measured leader speed [m/s]", fontsize=12)
     ax.set_ylabel(r"Measured orbit radius $R$ [m]", fontsize=12)
     #ax.set_title("Feasibility map: shape3 (color) vs human visual label (marker)", fontsize=12.5)
-    ax.grid(True, ls="--", alpha=0.5); ax.legend(fontsize=9.5, loc="lower right")
+    ax.grid(True, ls="--", alpha=0.5); ax.legend(fontsize=9.5, loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, frameon=False)
     plt.tight_layout(); plt.savefig(f"{IMG}/feasibility_map.png", dpi=150); plt.savefig(f"{IMG}/feasibility_map.pdf"); plt.close(fig)
 
     # ── 図2: v_crit(R) @0.60 ＋ 右打ち切り制約付きフィット ──

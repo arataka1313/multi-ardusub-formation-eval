@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# Experiment 2 — speed sweep (paper Table 2)                  [data/exp2_speed_sweep]
+# Experiment 2 — speed sweep (paper Table 3)                  [data/exp2_speed_sweep]
 #   R_cmd = 10 m (planner default), v_cmd = 0.5, 1.0, 1.5, 2.0 m/s, 3 trials each,
 #   120 s per trial, proposed method with APF.
 #
